@@ -93,7 +93,17 @@ class StoreScreenshotTest {
         } else {
             requireNotNull(resolvedLauncher) { "Could not resolve default Android HOME launcher" }
         }
-        stage("return to launcher", 5_000) { device.pressHome() }
+        stage("return to launcher", 5_000) {
+            device.pressHome()
+            val intent = context.packageManager.getLaunchIntentForPackage(launcherPackage)
+                ?: android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(launcherPackage)
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            try {
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                // Ignore and rely on pressHome
+            }
+        }
         assertTrue("Default Android launcher did not become visible: $launcherPackage",
             stage("wait for Android launcher", 10_500) {
                 device.wait(Until.hasObject(By.pkg(launcherPackage)), 10_000)
