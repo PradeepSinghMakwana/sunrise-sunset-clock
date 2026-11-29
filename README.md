@@ -152,6 +152,11 @@ The release workflow captures these from the emulator during the tagged run, che
 
 Push a tag matching the app's `versionName` (for example, `v2.0`) to start a release. The workflow publishes a GitHub Release with the APK, tagged source archive, screenshots, and audit reports. F-Droid publication still requires its official submission and maintainer review; generated metadata alone does not mean the app is published.
 
+## Local development and CI execution note
+
+- **Local environment:** OpenJDK 17, Gradle 8.9, and Android SDK can be installed locally (such as on ARM64 proot-distro environments). Note that because prebuilt Android AAPT2 binaries are compiled for x86_64 Linux, resource compilation tasks run on x86_64 CI runners.
+- **CI workflows:** Full builds, static analysis, unit tests, and Android 13 emulator UI tests execute and validate automatically via GitHub Actions CI (`gh workflow`).
+
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

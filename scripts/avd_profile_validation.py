@@ -24,11 +24,12 @@ def find_avdmanager() -> str:
     executable = shutil.which("avdmanager")
     if executable:
         return executable
-    sdk_roots = {
+    sdk_roots = [
         os.environ.get("ANDROID_HOME"),
         os.environ.get("ANDROID_SDK_ROOT"),
-        str(Path.home() / "Android" / "Sdk"),
-    }
+    ]
+    if not any(sdk_roots):
+        sdk_roots.append(str(Path.home() / "Android" / "Sdk"))
     candidates = []
     for root in filter(None, sdk_roots):
         base = Path(root) / "cmdline-tools"
