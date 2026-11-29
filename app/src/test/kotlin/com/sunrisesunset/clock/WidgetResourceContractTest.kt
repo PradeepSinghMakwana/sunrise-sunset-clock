@@ -61,7 +61,7 @@ class WidgetResourceContractTest {
     @Test
     fun screenshotUiTestDragsTheWidgetPreviewInsteadOfTheAppName() {
         val source = File("src/androidTest/kotlin/com/sunrisesunset/clock/StoreScreenshotTest.kt").readText()
-        val selector = source.indexOf("By.res(\"com.android.launcher3\", \"widget_preview\")")
+        val selector = source.indexOf("By.res(launcherPackage, \"widget_preview\")")
         val drag = source.indexOf("widgetPreview!!.drag(")
         assertTrue("Must locate Launcher3 widget_preview", selector >= 0)
         assertTrue("Must drag the preview after locating it", drag > selector)
@@ -71,7 +71,7 @@ class WidgetResourceContractTest {
     @Test
     fun screenshotUiTestFiltersWidgetPickerAndUsesBoundedRowLookup() {
         val source = File("src/androidTest/kotlin/com/sunrisesunset/clock/StoreScreenshotTest.kt").readText()
-        assertTrue(source.contains("By.res(\"com.android.launcher3\", \"widgets_search_bar_edit_text\")"))
+        assertTrue(source.contains("By.res(launcherPackage, \"widgets_search_bar_edit_text\")"))
         assertTrue(source.contains("widgetSearch.setText(\"Sunrise Sunset Clock\")"))
         assertTrue(source.contains("device.pressEnter()"))
         assertTrue(source.contains("stage(\"find fully visible widget row\", 10_000)"))
