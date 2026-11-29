@@ -84,9 +84,15 @@ class StoreScreenshotTest {
         unlockDevice(device, context)
         val homeIntent = android.content.Intent(android.content.Intent.ACTION_MAIN)
             .addCategory(android.content.Intent.CATEGORY_HOME)
-        val launcherPackage = requireNotNull(context.packageManager.resolveActivity(
+        val resolvedLauncher = context.packageManager.resolveActivity(
             homeIntent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY
-        )?.activityInfo?.packageName) { "Could not resolve default Android HOME launcher" }
+        )?.activityInfo?.packageName
+        val launcherPackage = if (resolvedLauncher == "com.android.settings" &&
+            context.packageManager.getInstalledPackages(0).any { it.packageName == "com.android.launcher3" }) {
+            "com.android.launcher3"
+        } else {
+            requireNotNull(resolvedLauncher) { "Could not resolve default Android HOME launcher" }
+        }
         stage("return to launcher", 5_000) { device.pressHome() }
         assertTrue("Default Android launcher did not become visible: $launcherPackage",
             stage("wait for Android launcher", 10_500) {
