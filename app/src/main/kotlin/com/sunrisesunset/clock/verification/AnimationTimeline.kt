@@ -33,12 +33,19 @@ enum class Easing {
         val t = fraction.coerceIn(0.0, 1.0)
         return when (this) {
             LINEAR -> t
-            EASE_IN_OUT_CUBIC -> if (t < 0.5) {
-                4.0 * t * t * t
+            EASE_IN_OUT_CUBIC -> if (t < HALF) {
+                FOUR * t * t * t
             } else {
-                1.0 - Math.pow(-2.0 * t + 2.0, 3.0) / 2.0
+                1.0 - Math.pow(-TWO * t + TWO, THREE) / TWO
             }
         }
+    }
+
+    private companion object {
+        const val HALF = 0.5
+        const val TWO = 2.0
+        const val THREE = 3.0
+        const val FOUR = 4.0
     }
 }
 
