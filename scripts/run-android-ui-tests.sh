@@ -27,6 +27,21 @@ if [[ "$display_density" != *"Override density: 420"* && "$display_density" != *
     exit 1
 fi
 
+# Record the real Android 13 emulator display while UiAutomator performs
+# the launcher/widget flow. This is device screen capture, not a rendered mock.
+recording_device_path="/sdcard/sunrise-sunset-widget-demo.mp4"
+recording_host_path="android-13-screenshots/sunrise-sunset-widget-demo.mp4"
+recording_status=0
+adb shell rm -f "$recording_device_path"
+adb shell screenrecord --bit-rate 8000000 --time-limit 180 "$recording_device_path" >/tmp/sunrise-widget-screenrecord.log 2>&1 &
+recording_client_pid=$!
+sleep 2
+if ! kill -0 "$recording_client_pid" 2>/dev/null; then
+    echo "Android screenrecord failed to start"
+    cat /tmp/sunrise-widget-screenrecord.log || true
+    recording_status=1
+fi
+
 set +e
 timeout --signal=TERM --kill-after=15s 300s gradle :app:connectedDebugAndroidTest
 test_status=$?
@@ -35,7 +50,23 @@ if [[ "$test_status" -eq 124 || "$test_status" -eq 137 ]]; then
 fi
 set -e
 
+# Ask Android screenrecord to finalize its MP4 container before pulling it.
+adb shell 'recording_pid=$(pidof screenrecord); if [[ -n "$recording_pid" ]]; then kill -INT "$recording_pid"; fi' || true
+wait "$recording_client_pid" || true
+
 mkdir -p android-13-screenshots
+if adb pull "$recording_device_path" "$recording_host_path"; then
+    if [[ ! -s "$recording_host_path" ]]; then
+        echo "Android screen recording was empty"
+        recording_status=1
+    else
+        echo "Captured real Android emulator video: $recording_host_path"
+        ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$recording_host_path" || true
+    fi
+else
+    echo "Could not retrieve Android screen recording"
+    recording_status=1
+fi
 # The Gradle connected-test task uninstalls the target app after instrumentation.
 # Checkpoints are copied into shell-owned tmp during tests, so they survive cleanup.
 adb pull /data/local/tmp/sunrise-sunset-ci/. android-13-screenshots/ || true
@@ -79,6 +110,10 @@ for file in "${required_hierarchies[@]}"; do
     fi
 done
 if [[ "$test_status" -eq 0 && "$evidence_status" -ne 0 ]]; then
+    test_status=1
+fi
+
+if [[ "$test_status" -eq 0 && "$recording_status" -ne 0 ]]; then
     test_status=1
 fi
 
