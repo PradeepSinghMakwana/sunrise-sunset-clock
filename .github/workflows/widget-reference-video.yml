@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - "scripts/render_widget_reference.py"
+      - "scripts/compare_widget_pixels.py"
+      - "scripts/tests/test_compare_widget_pixels.py"
+      - "docs/testing/PIXEL_EXACT_IMITATION.md"
       - ".github/workflows/widget-reference-video.yml"
       - "app/src/main/res/layout/sun_clock_widget.xml"
       - "docs/testing/DETERMINISTIC_UI_VERIFICATION.md"
@@ -31,6 +34,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-dejavu-core
           python -m pip install --disable-pip-version-check Pillow
+      - name: Verify exact pixel comparator
+        run: |
+          python -m unittest discover -s scripts/tests -p 'test_*.py' -v
       - name: Render deterministic reference video
         run: |
           python scripts/render_widget_reference.py --output-dir visual-evidence
