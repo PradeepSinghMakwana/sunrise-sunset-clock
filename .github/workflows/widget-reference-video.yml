@@ -1,0 +1,48 @@
+name: Deterministic widget reference video
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/render_widget_reference.py"
+      - ".github/workflows/widget-reference-video.yml"
+      - "app/src/main/res/layout/sun_clock_widget.xml"
+      - "docs/testing/DETERMINISTIC_UI_VERIFICATION.md"
+
+permissions:
+  contents: read
+
+jobs:
+  render-reference-video:
+    name: Render and validate reference video
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out PR head
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-dejavu-core
+          python -m pip install --disable-pip-version-check Pillow
+      - name: Render deterministic reference video
+        run: |
+          python scripts/render_widget_reference.py --output-dir visual-evidence
+          test -s visual-evidence/widget-reference.mp4
+          test -s visual-evidence/frame-report.json
+          test -s visual-evidence/preview.png
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json visual-evidence/widget-reference.mp4
+      - name: Upload MP4, preview, frames and timing report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deterministic-widget-reference-video
+          path: visual-evidence/
+          if-no-files-found: error
+          retention-days: 30
