@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from compare_widget_pixels import compare
+from scripts.compare_widget_pixels import compare
 
 
 class ExactPixelComparisonTest(unittest.TestCase):
