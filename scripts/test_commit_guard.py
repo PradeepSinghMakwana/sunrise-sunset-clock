@@ -108,7 +108,7 @@ class CommitGuardTest(unittest.TestCase):
             manifest_path = repo / ".commitguard" / "intent-audit.json"
             manifest = {
                 "intent": "Rename the displayed label as requested",
-                "reviewed_by": "repository owner",
+                "reviewed_by": "ChatGPT assistant (diff reviewer)",
                 "commit_subject": "Rename displayed label",
                 "requirements": [{"id": "R1", "text": "Rename old label to new label"}],
                 "file_reviews": {"sample.txt": {

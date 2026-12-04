@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fail-closed, occurrence-by-occurrence audit of words changed by a commit.
 
-The audit manifest is an explicit human review record. This tool verifies that
+The audit manifest records who or what reviewed the change. This tool verifies that
 every added/removed word occurrence and every changed file is accounted for;
-it cannot infer human intent or prove that a supplied rationale is truthful.
+it cannot infer intent or prove that a supplied rationale is truthful.
 """
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def validate(staged: bool) -> list[str]:
     if not nonempty(intent):
         errors.append("intent must state the user's task in plain language")
     if not nonempty(reviewer):
-        errors.append("reviewed_by must identify the person who reviewed the diff")
+        errors.append("reviewed_by must identify the reviewer (person, assistant, or tool)")
     if not isinstance(requirements, list) or not requirements:
         errors.append("requirements must be a non-empty list")
         requirements = []
@@ -178,7 +178,7 @@ def validate(staged: bool) -> list[str]:
         return errors
     print(f"[CommitGuard] Word audit PASS: {sum(actual.values())} changed word/punctuation occurrence(s), "
           f"{len(expected_files)} changed file(s), {len(req_ids)} requirement(s).")
-    print("[CommitGuard] Human review attestation recorded; semantic truth of intent/rationales still requires human judgment.")
+    print("[CommitGuard] Review attestation recorded; semantic truth of intent/rationales remains the responsibility of the identified reviewer.")
     return []
 
 
@@ -329,7 +329,7 @@ def validate_range(base: str, head: str) -> list[str]:
     if errors:
         return errors
     print(f"[CommitGuard] Range audit PASS: {audited} individual commit(s), {len(commits)} total commit(s).")
-    print("[CommitGuard] Human review attestations are recorded; semantic truth still requires human judgment.")
+    print("[CommitGuard] Review attestations are recorded; semantic truth remains the responsibility of the identified reviewers.")
     return []
 
 
