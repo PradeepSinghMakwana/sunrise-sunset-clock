@@ -212,6 +212,13 @@ jobs:
             app/build/reports/androidTests/connected/debug/
             app/build/outputs/androidTest-results/connected/debug/
           if-no-files-found: warn
+      - name: Upload real Android launcher widget demonstration video
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: real-android-widget-placement-video
+          path: android-13-screenshots/sunrise-sunset-widget-demo.mp4
+          if-no-files-found: error
       - name: Cancel remaining parallel jobs on failure
         if: failure()
         env:
