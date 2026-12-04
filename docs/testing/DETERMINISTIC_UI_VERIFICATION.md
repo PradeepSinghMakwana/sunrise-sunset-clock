@@ -1,6 +1,6 @@
 # Deterministic UI verification: engineering contract
 
-Status: initial implementation in progress. This document defines the first executable slice; it is not a claim that the complete verification system is finished.
+Status: implementation in progress. This document records executable layers and outstanding verification; it is not a claim that the complete system is finished.
 
 ## Verification principle
 
@@ -38,7 +38,9 @@ Each scenario must declare its inputs, expected logical state, timing contract, 
 
 ## Pixel oracle
 
-The independent reference renderer will consume a versioned screen/widget specification: canvas size, density, insets, geometry, colors, alpha, text, font assumptions, icon assets, and state. It will generate expected images before emulator execution. Comparison output will include exact mismatch count, mismatch ratio, per-channel error, maximum error, region summaries, and artifacts. Exact comparison is preferred when the environment is controlled; tolerances must be tied to a documented source of nondeterminism and must not conceal structural differences.
+The independent reference renderer currently produces a deterministic reference video and per-frame timing report for the existing widget contract. The next pixel-oracle increment will formalize the widget specification as data, generate reference bitmaps from that specification, and compare captured Android frames against them.
+
+Comparison output must include exact mismatch count, mismatch ratio, per-channel error, maximum error, spatial regions, and artifacts. Exact comparison is preferred when the environment is controlled; tolerances must be tied to a documented source of nondeterminism and must not conceal structural differences.
 
 Pixel equality is not sufficient by itself. Semantic assertions must independently verify content, visibility, state, widget identity, and accessibility/interaction outcomes.
 
@@ -50,11 +52,24 @@ Emulator tests verify Android integration under controlled configurations. Devic
 
 Every failure is classified as application defect, specification/oracle defect, harness defect, emulator/device infrastructure defect, environment/resource-pressure event, or inconclusive. Missing evidence is not a pass. Preserve reproduction inputs, environment metadata, logs, actual/reference images, and frame/timing traces.
 
-## First implementation slice
+## Implemented first slice
 
-- Add pure deterministic primitives for virtual monotonic time, animation interpolation, opacity, and ideal frame timestamps.
-- Unit-test boundary conditions and common refresh rates.
-- Next: virtual task scheduler and workload model; then frame-trace analysis; then independent pixel renderer/comparator; then Android and physical-device stress integration.
+- Pure deterministic primitives for virtual monotonic time, animation interpolation, opacity, and ideal frame timestamps.
+- JVM tests for monotonicity, animation boundaries, easing, refresh-rate budgets, and frame scheduling.
+- Independent Python reference renderer for the existing widget layout contract.
+- A 30 fps, 12-second MP4 reference sequence with a 12-minute virtual clock progression.
+- A machine-readable JSON report with each frame's playback timestamp and virtual elapsed time.
+- A separate GitHub Actions workflow to render, inspect, and upload the video, preview, frames, and report without depending on the main Android workflow's cancellation behaviour.
+
+The renderer uses a clearly declared synthetic coordinate fixture (0°, 0°, UTC), not the user's location. Sunrise/sunset are computed by a documented NOAA-style approximation. The artifact is a reference render, not Android/device capture. It does not invent sun-path animation or fading behaviour absent from the current widget.
+
+## Remaining implementation
+
+- Formalize the full widget geometry, typography, color, density, and asset specification.
+- Add pixel comparator and structured mismatch report.
+- Add virtual task scheduler and workload model; then frame-trace analysis.
+- Add Android launcher integration repair and stable-contract tests.
+- Add emulator stress and physical-device stress/measurement integration.
 
 ## Explicit non-acceptance
 
