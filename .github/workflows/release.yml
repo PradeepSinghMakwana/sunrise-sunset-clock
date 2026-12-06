@@ -22,7 +22,7 @@ jobs:
       GITHUB_REF_NAME: ${{ github.event.inputs.tag && github.event.inputs.tag || github.ref_name }}
     steps:
       - name: Check out versioned source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ env.GITHUB_REF_NAME }}
