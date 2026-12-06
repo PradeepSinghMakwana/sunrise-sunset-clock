@@ -124,3 +124,23 @@ The counts below compare each named branch with `main` at the time this section 
 - [#27 — Widget and solar-behavior regression coverage](https://github.com/PradeepSinghMakwana/sunrise-sunset-clock/issues/27)
 - [#28 — Emulator CI reliability and diagnostics](https://github.com/PradeepSinghMakwana/sunrise-sunset-clock/issues/28)
 - [#30 — Branch review and reconciliation](https://github.com/PradeepSinghMakwana/sunrise-sunset-clock/issues/30)
+
+## Safe Git Log Usage
+
+To prevent token limit exhaustion during AI-assisted development, use the configured safe log alias:
+```bash
+git log-safe
+```
+This restricts output to 5 commits (`log --oneline -n 5`) to stay within rate-limit token thresholds.
+
+## Token Efficiency & Safe Test Execution
+
+To prevent Free Tier API rate-limit quota exhaustion (250,000 input tokens per minute), run tests with suppressed verbose discovery output:
+```bash
+python3 -m unittest discover -s scripts -p 'test_*.py' >/dev/null && echo "PASS (Tests OK)"
+```
+
+## Token Quota Prevention
+
+1. **Start Fresh Sessions:** Reset or start a new chat session periodically to clear accumulated conversation history.
+2. **Enforce Strict Truncation:** Never read large files in full or dump verbose logs; use surgical line ranges and redirected output (`>/dev/null`).
