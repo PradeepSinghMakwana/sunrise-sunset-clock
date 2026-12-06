@@ -19,7 +19,7 @@ jobs:
     name: Audit, build, and publish release assets
     runs-on: ubuntu-latest
     env:
-      GITHUB_REF_NAME: ${{ inputs.tag || github.ref_name }}
+      GITHUB_REF_NAME: ${{ github.event.inputs.tag && github.event.inputs.tag || github.ref_name }}
     steps:
       - name: Check out versioned source
         uses: actions/checkout@v4
